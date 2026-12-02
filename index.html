@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NagaraGuard AI | Urban Flood Risk Intelligence</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--text:#e8eef9;--muted:#91a2bd;--line:#253550;--cyan:#55d6c2;--blue:#67a8ff;--yellow:#f5c95b;--orange:#ff9b62;--red:#ff667d;--green:#5bd49a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#172b47 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1280px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07111f;font-weight:900;font-size:22px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0;color:var(--muted);font-size:12px}.tag{border:1px solid #80662b;background:#3b2d16;color:#ffd98a;padding:7px 12px;border-radius:30px;font-size:12px;font-weight:700}
+.hero{margin:26px 0 18px;display:flex;justify-content:space-between;gap:20px;align-items:end}.hero h2{font-size:clamp(24px,3vw,38px);line-height:1.1;margin:0 0 9px}.hero p{color:var(--muted);max-width:700px;margin:0}.hero button,.btn{background:var(--cyan);color:#07151f;border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.metric,.panel{background:linear-gradient(180deg,#142139,#101a2b);border:1px solid var(--line);border-radius:16px;padding:17px}.metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:28px;font-weight:800;margin:5px 0}.metric .sub{font-size:12px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-top:14px}.panel h3{margin:0 0 14px;font-size:16px}.map{height:360px;position:relative;overflow:hidden;border-radius:12px;background:#101d2e;border:1px solid #273a54}.map svg{width:100%;height:100%;position:absolute;inset:0}.maplegend{position:absolute;bottom:12px;left:12px;background:#09111ddd;padding:9px 11px;border-radius:9px;font-size:11px;color:#c4d0e4;display:flex;gap:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.roadpoint{cursor:pointer;stroke:#0a1422;stroke-width:2}.roadpoint:hover{stroke:white;stroke-width:4}.details{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail{padding:12px;background:#0b1525;border:1px solid var(--line);border-radius:11px}.detail small{color:var(--muted);display:block}.detail strong{font-size:18px}.risk{font-weight:800}.risk.low{color:var(--green)}.risk.med{color:var(--yellow)}.risk.high{color:var(--orange)}.risk.crit{color:var(--red)}.control{display:flex;gap:10px;align-items:center;margin:14px 0 8px;flex-wrap:wrap}.control label{color:var(--muted);font-size:12px}.control input{accent-color:var(--cyan);width:180px}.small{font-size:12px;color:var(--muted)}.chart{height:200px;width:100%}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.rowitem{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.rowitem:last-child{border-bottom:0}.bar{height:7px;background:#25344b;border-radius:9px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:9px}.btn.secondary{background:#263b58;color:#dce9ff;border:1px solid #365170}.btn.danger{background:#5b2534;color:#ffdbe1;border:1px solid #a44a60}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.footer{text-align:center;color:#687b98;font-size:11px;padding:24px 0 8px}
+@media(max-width:850px){.metrics{grid-template-columns:repeat(2,1fr)}.layout,.bottom{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.map{height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">N</div><div><h1>NagaraGuard <span style="color:var(--cyan)">AI</span></h1><p>Urban flood risk intelligence • Bengaluru prototype</p></div></div>
+ <div class="tag">● DEMO MODE — SYNTHETIC DATA</div>
+</header>
+<section class="hero">
+ <div><h2>Predict risk.<br><span style="color:var(--cyan)">Understand the road.</span></h2><p>Interactive prototype showing road-segment risk scoring, feature explanations, event updates and risk-aware route selection.</p></div>
+ <button onclick="refreshDemo()">↻ Simulate incoming data</button>
+</section>
+<section class="metrics">
+ <div class="metric"><div class="label">Road segments monitored</div><div class="value">1,000</div><div class="sub">Demo road network</div></div>
+ <div class="metric"><div class="label">High / critical risk</div><div class="value" id="highCount">270</div><div class="sub">Illustrative classification</div></div>
+ <div class="metric"><div class="label">Incoming events</div><div class="value" id="eventCount">1,248</div><div class="sub">Kafka stream simulation</div></div>
+ <div class="metric"><div class="label">Prediction update</div><div class="value" id="updated">Just now</div><div class="sub">Demo refresh time</div></div>
+</section>
+<section class="layout">
+ <div class="panel">
+  <h3>Road-level flood risk map <span class="small">· click a road marker</span></h3>
+  <div class="map">
+   <svg viewBox="0 0 720 360" aria-label="Stylized demo road risk map">
+    <defs><pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#22334a" stroke-width="1"/></pattern></defs>
+    <rect width="720" height="360" fill="url(#grid)"/>
+    <path d="M-20 80 C140 110 190 10 330 75 S530 160 750 75" fill="none" stroke="#2a405b" stroke-width="24"/>
+    <path d="M-20 80 C140 110 190 10 330 75 S530 160 750 75" fill="none" stroke="#71839b" stroke-width="2" stroke-dasharray="10 8"/>
+    <path d="M50 -20 C130 80 100 180 180 380 M280 -20 C240 100 350 190 300 380 M500 -20 C430 110 550 210 520 380 M660 -20 C590 100 650 230 700 380" fill="none" stroke="#314761" stroke-width="22"/>
+    <path d="M50 -20 C130 80 100 180 180 380 M280 -20 C240 100 350 190 300 380 M500 -20 C430 110 550 210 520 380 M660 -20 C590 100 650 230 700 380" fill="none" stroke="#8798ae" stroke-width="2" stroke-dasharray="9 8"/>
+    <path d="M0 280 Q120 230 220 270 T430 250 T720 300" fill="none" stroke="#245a78" stroke-width="15" opacity=".75"/>
+    <g fill="#8aa0ba" font-size="12"><text x="25" y="35">North Bengaluru · illustrative grid</text><text x="34" y="330">Lake / drainage corridor</text><text x="540" y="335">Not a navigation map</text></g>
+    <g id="markers">
+      <circle class="roadpoint" cx="130" cy="95" r="13" fill="#ff667d" data-id="R-104" onclick="selectRoad('R-104')"/>
+      <circle class="roadpoint" cx="240" cy="145" r="13" fill="#ff9b62" data-id="R-221" onclick="selectRoad('R-221')"/>
+      <circle class="roadpoint" cx="365" cy="95" r="13" fill="#f5c95b" data-id="R-318" onclick="selectRoad('R-318')"/>
+      <circle class="roadpoint" cx="450" cy="220" r="13" fill="#5bd49a" data-id="R-405" onclick="selectRoad('R-405')"/>
+      <circle class="roadpoint" cx="575" cy="135" r="13" fill="#ff667d" data-id="R-512" onclick="selectRoad('R-512')"/>
+      <circle class="roadpoint" cx="330" cy="270" r="13" fill="#ff9b62" data-id="R-633" onclick="selectRoad('R-633')"/>
+      <circle class="roadpoint" cx="610" cy="270" r="13" fill="#f5c95b" data-id="R-708" onclick="selectRoad('R-708')"/>
+    </g>
+   </svg>
+   <div class="maplegend"><span><i class="dot" style="background:var(--green)"></i>Low</span><span><i class="dot" style="background:var(--yellow)"></i>Medium</span><span><i class="dot" style="background:var(--orange)"></i>High</span><span><i class="dot" style="background:var(--red)"></i>Critical</span></div>
+  </div>
+  <div class="small" style="margin-top:9px">Stylized map for demonstration only; road locations and risk values are not real Bengaluru data.</div>
+ </div>
+ <div class="panel">
+  <h3>Selected road · <span id="roadName" style="color:var(--cyan)">R-104</span></h3>
+  <div class="details">
+   <div class="detail"><small>Risk probability</small><strong id="prob">87%</strong></div>
+   <div class="detail"><small>Risk category</small><strong id="risk" class="risk crit">CRITICAL</strong></div>
+   <div class="detail"><small>Forecast horizon</small><strong>3 hours</strong></div>
+   <div class="detail"><small>Data confidence</small><strong id="confidence">Medium</strong></div>
+  </div>
+  <div class="control"><label for="rain">Rainfall (1h)</label><input id="rain" type="range" min="0" max="100" value="72" oninput="calculate()"><strong id="rainVal">72 mm</strong></div>
+  <div class="control"><label for="elev">Terrain vulnerability</label><input id="elev" type="range" min="0" max="100" value="78" oninput="calculate()"><strong id="elevVal">78 / 100</strong></div>
+  <p class="small">Prototype scoring logic reacts to selected inputs. This is not a trained or validated flood model.</p>
+  <h3 style="margin-top:18px">Why is this road at risk?</h3>
+  <div id="explain">
+   <div class="rowitem"><span>Recent rainfall</span><b>Strong contribution</b></div>
+   <div class="rowitem"><span>Terrain vulnerability</span><b>Strong contribution</b></div>
+   <div class="rowitem"><span>Historical flood pattern</span><b>Moderate contribution</b></div>
+  </div>
+  <div class="actions"><button class="btn secondary" onclick="report()">＋ Add demo waterlogging report</button></div>
+ </div>
+</section>
+<section class="bottom">
+ <div class="panel">
+  <h3>Rainfall trend <span class="small">· demo series</span></h3>
+  <svg class="chart" viewBox="0 0 500 200" preserveAspectRatio="none">
+   <g stroke="#293a52" stroke-width="1"><path d="M35 20H490 M35 65H490 M35 110H490 M35 155H490"/></g>
+   <g fill="#8fa2bd" font-size="11"><text x="3" y="24">80</text><text x="3" y="69">60</text><text x="3" y="114">40</text><text x="3" y="159">20</text><text x="35" y="190">-6h</text><text x="180" y="190">-4h</text><text x="325" y="190">-2h</text><text x="465" y="190">Now</text></g>
+   <path id="rainArea" d="M35 145 L100 130 L165 105 L230 120 L295 70 L360 90 L425 40 L490 60 L490 160 L35 160Z" fill="#55d6c2" opacity=".13"/>
+   <path id="rainLine" d="M35 145 L100 130 L165 105 L230 120 L295 70 L360 90 L425 40 L490 60" fill="none" stroke="#55d6c2" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div class="small">Illustrative rainfall timeline; no weather API is connected.</div>
+ </div>
+ <div class="panel">
+  <h3>Risk-aware route comparison</h3>
+  <div class="rowitem"><span>Route A · shortest</span><span><b>4.2 km</b><br><span class="risk crit">High exposure</span></span></div>
+  <div class="rowitem"><span>Route B · lower risk</span><span><b>5.1 km</b><br><span class="risk low">Lower exposure</span></span></div>
+  <div class="rowitem"><span>Route C · alternative</span><span><b>5.8 km</b><br><span class="risk med">Moderate exposure</span></span></div>
+  <div class="small">Example route ranking only. It is not connected to live maps or traffic.</div>
+  <div class="actions"><button class="btn" onclick="routeDemo()">Run route ranking demo</button><button class="btn secondary" onclick="resetDemo()">Reset</button></div>
+  <p id="routeResult" class="small"></p>
+ </div>
+</section>
+<div class="footer">NagaraGuard AI · Academic prototype · Akshit Agrawal (1MS24AD006) & Ishita Singhvi (1MS24AD028)<br>Demo values are synthetic. Do not use for real travel or emergency decisions.</div>
+</div>
+<script>
+const roadData={
+ "R-104":{p:87,rain:72,terrain:78,history:64,confidence:"Medium"},
+ "R-221":{p:68,rain:55,terrain:61,history:48,confidence:"Medium"},
+ "R-318":{p:43,rain:35,terrain:48,history:30,confidence:"Low"},
+ "R-405":{p:16,rain:20,terrain:18,history:12,confidence:"Medium"},
+ "R-512":{p:91,rain:80,terrain:82,history:70,confidence:"High"},
+ "R-633":{p:74,rain:62,terrain:69,history:58,confidence:"Medium"},
+ "R-708":{p:49,rain:40,terrain:53,history:34,confidence:"Low"}
+};
+let current="R-104",events=1248;
+function cls(p){return p>=80?["CRITICAL","crit"]:p>=60?["HIGH","high"]:p>=30?["MEDIUM","med"]:["LOW","low"]}
+function selectRoad(id){current=id;let d=roadData[id];document.getElementById("roadName").textContent=id;document.getElementById("rain").value=d.rain;document.getElementById("elev").value=d.terrain;calculate()}
+function calculate(){
+ let rain=+document.getElementById("rain").value,terrain=+document.getElementById("elev").value;
+ document.getElementById("rainVal").textContent=rain+" mm";document.getElementById("elevVal").textContent=terrain+" / 100";
+ let base=roadData[current].history;
+ let p=Math.max(2,Math.min(98,Math.round(rain*.48+terrain*.34+base*.18)));
+ let [label,c]=cls(p);document.getElementById("prob").textContent=p+"%";
+ let r=document.getElementById("risk");r.textContent=label;r.className="risk "+c;
+ document.getElementById("confidence").textContent=(rain>65&&terrain>60)?"Medium":"Low";
+ document.getElementById("explain").innerHTML=`<div class="rowitem"><span>Rainfall input</span><b>${rain>65?"Strong":rain>35?"Moderate":"Low"} contribution</b></div><div class="rowitem"><span>Terrain vulnerability</span><b>${terrain>65?"Strong":terrain>35?"Moderate":"Low"} contribution</b></div><div class="rowitem"><span>Historical pattern</span><b>${base>55?"Strong":"Moderate"} contribution</b></div>`;
+}
+function refreshDemo(){
+ events+=Math.floor(Math.random()*30+10);document.getElementById("eventCount").textContent=events.toLocaleString();
+ let rain=Math.max(0,Math.min(100,+document.getElementById("rain").value+Math.floor(Math.random()*17-8)));
+ document.getElementById("rain").value=rain;document.getElementById("updated").textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+ let count=Math.floor(210+rain*1.1);document.getElementById("highCount").textContent=count;calculate();
+ let pts=[35,100,165,230,295,360,425,490],ys=pts.map((x,i)=>155-Math.min(110,Math.max(8,rain*(.45+i*.06)+Math.random()*30)));
+ let d=pts.map((x,i)=>(i?"L":"M")+x+" "+ys[i]).join(" ");document.getElementById("rainLine").setAttribute("d",d);document.getElementById("rainArea").setAttribute("d",d+" L490 160 L35 160Z");
+}
+function report(){roadData[current].history=Math.min(100,roadData[current].history+8);events+=1;document.getElementById("eventCount").textContent=events.toLocaleString();alert("Demo report added for "+current+". In a real system, reports require verification before updating risk.");calculate()}
+function routeDemo(){let p=+document.getElementById("prob").textContent.replace("%","");document.getElementById("routeResult").textContent=p>=60?"Demo ranking: Route B selected to avoid high-risk segment(s).":"Demo ranking: Route A remains the shortest low-risk option. Synthetic route data only."}
+function resetDemo(){events=1248;document.getElementById("eventCount").textContent="1,248";document.getElementById("highCount").textContent="270";document.getElementById("updated").textContent="Just now";document.getElementById("routeResult").textContent="";selectRoad("R-104")}
+calculate();
+</script>
+</body>
+</html>
